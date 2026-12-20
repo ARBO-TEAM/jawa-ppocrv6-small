@@ -2,7 +2,9 @@
 
 Lightweight single-line Unicode Javanese script (Aksara Jawa, `U+A980`–`U+A9DF`) OCR recognition pipeline built on PaddleOCR `PP-OCRv6 Small` (`PPLCNetV4` small + `LightSVTR` + `CTCHead`), fine-tuned from [`medyas/arabic_PP-OCRv6_small_rec`](https://huggingface.co/medyas/arabic_PP-OCRv6_small_rec) and exported to a **12.14 MB ONNX** model.
 
-- **Pretrained Weights & ONNX Model:** [`arbo-team/jawa-ppocrv6-small`](https://huggingface.co/arbo-team/jawa-ppocrv6-small)
+- **Live Browser Demo (100% Client-Side WebAssembly):** [arbo-team.github.io/jawa-ppocrv6-small](https://arbo-team.github.io/jawa-ppocrv6-small/)
+- **Direct FP32 ONNX Model (12.14 MB):** [`jawa_ppocrv6_small.onnx`](https://arbo-team.github.io/jawa-ppocrv6-small/assets/jawa_ppocrv6_small.onnx)
+- **Hugging Face Repo:** [`arbo-team/jawa-ppocrv6-small`](https://huggingface.co/arbo-team/jawa-ppocrv6-small)
 
 ![Javanese OpenType Font Shaping Verification](sample_preview.png)
 
@@ -69,6 +71,19 @@ logits = session.run(None, {session.get_inputs()[0].name: x})[0]
 idxs = logits.argmax(axis=2)[0]
 text = "".join(vocab[i] for k, i in enumerate(idxs) if i != 0 and (k == 0 or i != idxs[k - 1]))
 print(text)
+```
+
+## Browser Demo (GitHub Pages)
+
+The [`demo/`](demo/) folder contains a zero-build, 100% client-side WebAssembly OCR workbench (`onnxruntime-web`, single-threaded WASM, no server upload) deployed to [https://arbo-team.github.io/jawa-ppocrv6-small/](https://arbo-team.github.io/jawa-ppocrv6-small/). Features include drag-and-drop or clipboard image input, interactive single-line canvas cropping, configurable horizontal scaling (`x_scale=1.0`, `1.35`, `1.5`), NFC Unicode codepoint inspection, and Light/Dark themes.
+
+To preview locally after running `python run.py export`:
+
+```bash
+mkdir -p demo/assets
+cp output/onnx/jawa_ppocrv6_small.onnx demo/assets/
+cp data/dict/jawa_dict.txt demo/assets/
+python -m http.server 8000 --directory demo
 ```
 
 ## License

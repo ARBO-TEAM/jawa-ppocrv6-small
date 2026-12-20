@@ -9,6 +9,7 @@ data/val_v2/
 data/*.txt
 data/*.tsv
 docs/
+demo/assets/
 fonts/*.ttf
 fonts/*.zip
 fonts/extra/
