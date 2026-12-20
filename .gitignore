@@ -1,0 +1,16 @@
+.venv/
+.venv-onnx/
+__pycache__/
+*.pyc
+PaddleOCR/
+data/real/
+data/synth/
+data/*.txt
+data/*.tsv
+docs/
+fonts/*.ttf
+fonts/*.zip
+pretrained/
+tools/latintojavanese/
+output/
+!data/dict/jawa_dict.txt
