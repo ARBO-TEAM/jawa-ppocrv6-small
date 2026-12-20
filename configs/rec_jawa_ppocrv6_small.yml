@@ -4,12 +4,12 @@ Global:
   use_amp: true
   scale_loss: 1024.0
   use_dynamic_loss_scaling: true
-  epoch_num: 12
+  epoch_num: 16
   log_smooth_window: 20
   print_batch_step: 20
   save_model_dir: ./output/jawa_ppocrv6_small
-  save_epoch_step: 1
-  eval_batch_step: [0, 40]
+  save_epoch_step: 2
+  eval_batch_step: [0, 300]
   cal_metric_during_train: true
   pretrained_model: ./output/jawa_init.pdparams
   checkpoints:
@@ -31,7 +31,7 @@ Optimizer:
   clip_norm_global: 5.0
   lr:
     name: Cosine
-    learning_rate: 0.0005
+    learning_rate: 0.0004
     warmup_epoch: 1
 
 Architecture:
@@ -83,7 +83,7 @@ Train:
       - MultiLabelEncode:
           gtc_encode: NRTRLabelEncode
       - RecResizeImg:
-          image_shape: [3, 48, 320]
+          image_shape: [3, 48, 640]
       - KeepKeys:
           keep_keys:
             - image
@@ -103,7 +103,7 @@ Eval:
     name: SimpleDataSet
     data_dir: ./
     label_file_list:
-      - ./data/val_list.txt
+      - ./data/val_v2_list.txt
     transforms:
       - DecodeImage:
           img_mode: BGR
@@ -111,7 +111,7 @@ Eval:
       - MultiLabelEncode:
           gtc_encode: NRTRLabelEncode
       - RecResizeImg:
-          image_shape: [3, 48, 320]
+          image_shape: [3, 48, 640]
       - KeepKeys:
           keep_keys:
             - image

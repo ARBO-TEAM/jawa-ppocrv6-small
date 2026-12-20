@@ -1,3 +1,4 @@
+import sys
 import time
 from pathlib import Path
 
@@ -14,14 +15,22 @@ DICT_PATH = ROOT / "data" / "dict" / "jawa_dict.txt"
 VAL_LIST = ROOT / "data" / "val_list.txt"
 
 
-def preprocess(img_path: Path, target_h: int = 48, target_w: int = 320) -> np.ndarray:
+def preprocess(
+    img_path: Path,
+    target_h: int = 48,
+    max_w: int = 1024,
+    min_w: int = 32,
+    x_scale: float = 1.35,
+) -> np.ndarray:
     img = cv2.imread(str(img_path))
     if img is None:
         raise FileNotFoundError(f"Failed to read image: {img_path}")
     h, w = img.shape[:2]
-    resized_w = max(1, min(target_w, int(np.ceil(target_h * (w / float(h))))))
+    scaled_max_w = max(min_w, int(np.ceil(max_w * max(1.0, x_scale) / 8.0) * 8))
+    resized_w = max(1, min(scaled_max_w, int(np.ceil(target_h * x_scale * (w / float(h))))))
+    padded_w = max(min_w, ((resized_w + 7) // 8) * 8)
     resized = (cv2.resize(img, (resized_w, target_h)).astype(np.float32) / 255.0 - 0.5) / 0.5
-    padded = np.zeros((target_h, target_w, 3), dtype=np.float32)
+    padded = np.zeros((target_h, padded_w, 3), dtype=np.float32)
     padded[:, :resized_w, :] = resized
     return np.transpose(padded, (2, 0, 1))[None, ...]
 
@@ -70,6 +79,8 @@ def evaluate_model(model_path: Path, lines: list[list[str]], charset: list[str],
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     assert FP32_ONNX.exists(), f"Missing {FP32_ONNX}"
     ort.set_default_logger_severity(3)
     quantize_dynamic(str(FP32_ONNX), str(INT8_ONNX), weight_type=QuantType.QUInt8)

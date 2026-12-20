@@ -5,11 +5,13 @@ __pycache__/
 PaddleOCR/
 data/real/
 data/synth/
+data/val_v2/
 data/*.txt
 data/*.tsv
 docs/
 fonts/*.ttf
 fonts/*.zip
+fonts/extra/
 pretrained/
 tools/latintojavanese/
 output/

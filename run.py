@@ -218,6 +218,8 @@ def cmd_prep(args):
     ]
     if getattr(args, "text_file", None):
         synth_cmd += ["--text-file", args.text_file]
+    if getattr(args, "fresh", False):
+        synth_cmd += ["--fresh"]
     run_cmd(synth_cmd)
     print("\n[DONE] Data & init weights ready.")
 
@@ -329,6 +331,7 @@ def main():
     p_prep.add_argument("--num-samples", type=int, default=10000)
     p_prep.add_argument("--workers", type=int, default=4)
     p_prep.add_argument("--text-file", type=str, default=None)
+    p_prep.add_argument("--fresh", action="store_true")
     p_prep.set_defaults(func=cmd_prep)
 
     p_train = sub.add_parser("train", help="Run AMP FP16 PaddleOCR training")
@@ -356,6 +359,7 @@ def main():
     p_all.add_argument("--num-samples", type=int, default=10000)
     p_all.add_argument("--workers", type=int, default=4)
     p_all.add_argument("--text-file", type=str, default=None)
+    p_all.add_argument("--fresh", action="store_true")
     p_all.add_argument("--paddleocr-dir", type=str, default=None)
     p_all.add_argument("--epochs", type=int, default=None)
     p_all.add_argument("--resume", type=str, default=None)
