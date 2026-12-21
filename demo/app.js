@@ -49,6 +49,247 @@
 
   const SAMPLES_BY_ID = new Map(SAMPLES.map((s) => [s.id, s]));
 
+  const CONSONANTS = {
+    "\uA9B2": "ha",
+    "\uA9A4": "na",
+    "\uA995": "ca",
+    "\uA9AB": "ra",
+    "\uA98F": "ka",
+    "\uA9A2": "da",
+    "\uA9A0": "ta",
+    "\uA9B1": "sa",
+    "\uA9AE": "wa",
+    "\uA9AD": "la",
+    "\uA9A5": "pa",
+    "\uA99D": "dha",
+    "\uA997": "ja",
+    "\uA9AA": "ya",
+    "\uA99A": "nya",
+    "\uA9A9": "ma",
+    "\uA992": "ga",
+    "\uA9A7": "ba",
+    "\uA99B": "tha",
+    "\uA994": "nga",
+    "\uA99F": "na",
+    "\uA991": "ka",
+    "\uA9A1": "ta",
+    "\uA9AF": "sa",
+    "\uA9A6": "pa",
+    "\uA998": "nya",
+    "\uA993": "ga",
+    "\uA9A8": "ba",
+    "\uA996": "ca",
+    "\uA9B0": "sa",
+    "\uA99E": "dha",
+    "\uA999": "ja",
+    "\uA99C": "tha",
+    "\uA9A3": "da",
+    "\uA990": "ka",
+    "\uA9AC": "ra",
+    "\uA989": "re",
+    "\uA98A": "le",
+    "\uA98B": "leu",
+  };
+
+  const REKAN = {
+    "\uA98F": "kha",
+    "\uA9A2": "dza",
+    "\uA9A5": "fa",
+    "\uA997": "za",
+    "\uA992": "gha",
+    "\uA9B1": "sya",
+    "\uA9B2": "ha",
+    "\uA994": "a",
+    "\uA995": "ca",
+    "\uA9A0": "ta",
+  };
+
+  const SWARA = {
+    "\uA984": "A",
+    "\uA985": "I",
+    "\uA986": "I",
+    "\uA987": "I",
+    "\uA988": "U",
+    "\uA98C": "E",
+    "\uA98D": "Ai",
+    "\uA98E": "O",
+  };
+
+  const COMPOUND_VOWELS = {
+    "\uA9BA\uA9B4": "o",
+    "\uA9BB\uA9B4": "au",
+    "\uA9BC\uA9B4": "eu",
+  };
+
+  const VOWEL_SIGNS = {
+    "\uA9B6": "i",
+    "\uA9B7": "i",
+    "\uA9B8": "u",
+    "\uA9B9": "u",
+    "\uA9BA": "\u00E9",
+    "\uA9BB": "ai",
+    "\uA9BC": "e",
+    "\uA9B4": "a",
+    "\uA9B5": "o",
+  };
+
+  const WYANJANA = {
+    "\uA9BF": "ra",
+    "\uA9BD": "re",
+    "\uA9BE": "ya",
+  };
+
+  const PANYIGEG = {
+    "\uA980": "ng",
+    "\uA981": "ng",
+    "\uA982": "r",
+    "\uA983": "h",
+  };
+
+  const DIGITS = {
+    "\uA9D0": "0",
+    "\uA9D1": "1",
+    "\uA9D2": "2",
+    "\uA9D3": "3",
+    "\uA9D4": "4",
+    "\uA9D5": "5",
+    "\uA9D6": "6",
+    "\uA9D7": "7",
+    "\uA9D8": "8",
+    "\uA9D9": "9",
+  };
+
+  const PUNCT = {
+    "\uA9C8": ", ",
+    "\uA9C9": ". ",
+    "\uA9CA": "",
+    "\uA9CB": "",
+    "\uA9CC": "(",
+    "\uA9CD": ")",
+    "\uA9CF": "2",
+    "\uA9C1": "",
+    "\uA9C2": "",
+    "\uA9C3": "",
+    "\uA9C4": "",
+    "\uA9C5": "",
+    "\uA9C6": "",
+    "\uA9C7": "",
+  };
+
+  const REKAN_SIGN = "\uA9B3";
+  const PANGKON = "\uA9C0";
+  const HA_CHAR = "\uA9B2";
+  const HA_ALLOPHONE_PREV = new Set(["\uA983", "\uA9CB", "\uA9C8", "\uA9C9"]);
+
+  function stripTrailingA(tokens) {
+    if (tokens.length === 0) return;
+    const last = tokens[tokens.length - 1];
+    if (last.endsWith("a")) {
+      tokens[tokens.length - 1] = last.slice(0, -1);
+    }
+  }
+
+  function jawaToLatin(text) {
+    if (!text) return "";
+    const chars = Array.from(text.normalize("NFC"));
+    const out = [];
+    let prevChar = "";
+
+    for (let i = 0; i < chars.length; i += 1) {
+      const c = chars[i];
+      const next = i + 1 < chars.length ? chars[i + 1] : "";
+
+      if (c === "\u200C" || c === "\u200D" || c === REKAN_SIGN) {
+        continue;
+      }
+
+      if (next === REKAN_SIGN && Object.prototype.hasOwnProperty.call(REKAN, c)) {
+        out.push(REKAN[c]);
+        prevChar = c;
+        i += 1;
+        continue;
+      }
+
+      if (c === HA_CHAR) {
+        const useAllophone =
+          out.length === 0 ||
+          HA_ALLOPHONE_PREV.has(prevChar) ||
+          (prevChar !== "" && /\s/.test(prevChar));
+        out.push(useAllophone ? "a" : "ha");
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(CONSONANTS, c)) {
+        out.push(CONSONANTS[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(SWARA, c)) {
+        out.push(SWARA[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (next && Object.prototype.hasOwnProperty.call(COMPOUND_VOWELS, c + next)) {
+        stripTrailingA(out);
+        out.push(COMPOUND_VOWELS[c + next]);
+        prevChar = next;
+        i += 1;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(VOWEL_SIGNS, c)) {
+        stripTrailingA(out);
+        out.push(VOWEL_SIGNS[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(WYANJANA, c)) {
+        stripTrailingA(out);
+        out.push(WYANJANA[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (c === PANGKON) {
+        stripTrailingA(out);
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(PANYIGEG, c)) {
+        out.push(PANYIGEG[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(DIGITS, c)) {
+        out.push(DIGITS[c]);
+        prevChar = c;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(PUNCT, c)) {
+        const mapped = PUNCT[c];
+        if (mapped) {
+          out.push(mapped);
+        }
+        if (mapped || HA_ALLOPHONE_PREV.has(c)) {
+          prevChar = c;
+        }
+        continue;
+      }
+
+      out.push(c);
+      prevChar = c;
+    }
+
+    return out.join("").replace(/[ \t]{2,}/g, " ").trim();
+  }
+
   const state = {
     model: {
       status: "idle",
@@ -73,6 +314,7 @@
     inference: {
       status: "empty",
       text: "",
+      latinText: "",
       latencyMs: 0,
       tensorShape: [1, 3, TARGET_H, MIN_W],
       expectedGt: null,
@@ -127,10 +369,13 @@
     stateResult: document.getElementById("state-result"),
     ocrOutput: document.getElementById("ocr-output"),
     ocrEmptyNotice: document.getElementById("ocr-empty-notice"),
+    latinBlock: document.getElementById("latin-block"),
+    latinOutput: document.getElementById("latin-output"),
     telemetryLatency: document.getElementById("telemetry-latency"),
     telemetryShape: document.getElementById("telemetry-shape"),
     telemetryChars: document.getElementById("telemetry-chars"),
     copyBtn: document.getElementById("copy-btn"),
+    copyLatinBtn: document.getElementById("copy-latin-btn"),
     downloadBtn: document.getElementById("download-btn"),
     codepointsBtn: document.getElementById("codepoints-btn"),
     actionFeedback: document.getElementById("action-feedback"),
@@ -363,13 +608,17 @@
 
     dom.inferenceStateLabel.textContent = "Complete";
     const charCount = Array.from(inf.text).length;
+    const latinText = inf.latinText || "";
     dom.ocrOutput.textContent = inf.text;
     dom.ocrEmptyNotice.hidden = charCount > 0;
+    dom.latinOutput.textContent = latinText;
+    dom.latinBlock.hidden = latinText.length === 0;
     dom.telemetryLatency.textContent = inf.latencyMs.toFixed(1) + " ms";
     dom.telemetryShape.textContent = inf.tensorShape.join("x");
     dom.telemetryChars.textContent = String(charCount);
 
     dom.copyBtn.disabled = charCount === 0;
+    dom.copyLatinBtn.disabled = latinText.length === 0;
     dom.downloadBtn.disabled = charCount === 0;
     dom.codepointsBtn.disabled = charCount === 0;
 
@@ -782,6 +1031,7 @@
       const latencyMs = performance.now() - t0;
       const outTensor = outputs[state.model.outputName];
       const text = decodeCtcGreedy(outTensor, state.model.vocab);
+      const latinText = jawaToLatin(text);
 
       let expectedGt = null;
       let similarity = null;
@@ -800,6 +1050,7 @@
       state.inference = {
         status: "result",
         text,
+        latinText,
         latencyMs,
         tensorShape: shape,
         expectedGt,
@@ -884,8 +1135,7 @@
     }
   }
 
-  async function copyRecognizedText() {
-    const text = state.inference.text;
+  async function copyTextToClipboard(text, successMessage) {
     if (!text) return;
 
     try {
@@ -902,10 +1152,18 @@
         document.execCommand("copy");
         document.body.removeChild(area);
       }
-      dom.actionFeedback.textContent = "Copied Unicode text to clipboard.";
+      dom.actionFeedback.textContent = successMessage;
     } catch (_err) {
       dom.actionFeedback.textContent = "Clipboard copy was blocked by the browser. Select the text box to copy manually.";
     }
+  }
+
+  function copyRecognizedText() {
+    return copyTextToClipboard(state.inference.text, "Copied Unicode text to clipboard.");
+  }
+
+  function copyLatinText() {
+    return copyTextToClipboard(state.inference.latinText, "Copied Latin transliteration to clipboard.");
   }
 
   function downloadRecognizedText() {
@@ -987,6 +1245,7 @@
     }
 
     dom.copyBtn.addEventListener("click", copyRecognizedText);
+    dom.copyLatinBtn.addEventListener("click", copyLatinText);
     dom.downloadBtn.addEventListener("click", downloadRecognizedText);
     dom.codepointsBtn.addEventListener("click", toggleCodepoints);
 

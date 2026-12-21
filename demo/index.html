@@ -210,6 +210,14 @@
                 <div id="ocr-output" class="javanese-output" lang="jv" tabindex="0" aria-label="Recognized Javanese Unicode text"></div>
                 <p id="ocr-empty-notice" class="empty-decode-notice" hidden>No Javanese characters were decoded in this region. Drag a tighter box around a single horizontal line and run OCR again.</p>
 
+                <div id="latin-block" class="latin-block" hidden>
+                  <div class="latin-header">
+                    <h3>Latin transliteration</h3>
+                    <span class="latin-note">Rule-based, no spaces (scriptio continua)</span>
+                  </div>
+                  <div id="latin-output" class="latin-output" lang="jv-Latn" tabindex="0" aria-label="Rule-based Latin transliteration"></div>
+                </div>
+
                 <dl class="telemetry-bar" aria-label="Inference telemetry">
                   <div class="telemetry-item">
                     <dt>Browser latency</dt>
@@ -227,6 +235,7 @@
 
                 <div class="output-actions">
                   <button id="copy-btn" class="btn btn-secondary" type="button">Copy Unicode</button>
+                  <button id="copy-latin-btn" class="btn btn-secondary" type="button">Copy Latin</button>
                   <button id="download-btn" class="btn btn-secondary" type="button">Download .txt</button>
                   <button id="codepoints-btn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="codepoint-panel">Inspect codepoints</button>
                 </div>
@@ -390,6 +399,7 @@
       </p>
       <div class="footer-links">
         <a href="https://github.com/ARBO-TEAM/jawa-ppocrv6-small" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a href="https://huggingface.co/arbo-team/jawa-ppocrv6-small" target="_blank" rel="noopener noreferrer">Hugging Face model</a>
         <a href="https://github.com/ARBO-TEAM/jawa-ppocrv6-small/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0 License</a>
         <a href="./assets/jawa_ppocrv6_small.onnx" download="jawa_ppocrv6_small.onnx">Download ONNX (12.14 MB)</a>
       </div>
