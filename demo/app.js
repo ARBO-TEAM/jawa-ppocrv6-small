@@ -456,8 +456,8 @@
 
     if (activeRect) {
       const styles = getComputedStyle(document.documentElement);
-      const maskColor = styles.getPropertyValue("--crop-mask").trim() || "rgba(15, 27, 45, 0.48)";
-      const accentColor = styles.getPropertyValue("--accent").trim() || "#0B6E75";
+      const maskColor = styles.getPropertyValue("--crop-mask").trim() || "rgba(34, 27, 12, 0.48)";
+      const accentColor = styles.getPropertyValue("--gold-fill").trim() || "#E2A91B";
 
       ctx.fillStyle = maskColor;
       ctx.beginPath();
