@@ -105,14 +105,14 @@
   };
 
   const SWARA = {
-    "\uA984": "A",
-    "\uA985": "I",
-    "\uA986": "I",
-    "\uA987": "I",
-    "\uA988": "U",
-    "\uA98C": "E",
-    "\uA98D": "Ai",
-    "\uA98E": "O",
+    "\uA984": "a",
+    "\uA985": "i",
+    "\uA986": "i",
+    "\uA987": "i",
+    "\uA988": "u",
+    "\uA98C": "\u00E9",
+    "\uA98D": "ai",
+    "\uA98E": "o",
   };
 
   const COMPOUND_VOWELS = {
@@ -179,7 +179,6 @@
   const REKAN_SIGN = "\uA9B3";
   const PANGKON = "\uA9C0";
   const HA_CHAR = "\uA9B2";
-  const HA_ALLOPHONE_PREV = new Set(["\uA983", "\uA9CB", "\uA9C8", "\uA9C9"]);
 
   function stripTrailingA(tokens) {
     if (tokens.length === 0) return;
@@ -191,9 +190,10 @@
 
   function jawaToLatin(text) {
     if (!text) return "";
-    const chars = Array.from(text.normalize("NFC"));
+    const normalized = text.normalize("NFC");
+    const chars = Array.from(normalized);
+    const hasPairedPiseleh = normalized.includes("\uA9CC") && normalized.includes("\uA9CD");
     const out = [];
-    let prevChar = "";
 
     for (let i = 0; i < chars.length; i += 1) {
       const c = chars[i];
@@ -205,37 +205,33 @@
 
       if (next === REKAN_SIGN && Object.prototype.hasOwnProperty.call(REKAN, c)) {
         out.push(REKAN[c]);
-        prevChar = c;
         i += 1;
         continue;
       }
 
       if (c === HA_CHAR) {
-        const useAllophone =
-          out.length === 0 ||
-          HA_ALLOPHONE_PREV.has(prevChar) ||
-          (prevChar !== "" && /\s/.test(prevChar));
-        out.push(useAllophone ? "a" : "ha");
-        prevChar = c;
+        const prevToken = out.length > 0 ? out[out.length - 1] : "";
+        const nextIsModifier =
+          next === PANGKON ||
+          Object.prototype.hasOwnProperty.call(VOWEL_SIGNS, next) ||
+          Object.prototype.hasOwnProperty.call(WYANJANA, next);
+        out.push(prevToken.endsWith("a") && !nextIsModifier ? "ha" : "a");
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(CONSONANTS, c)) {
         out.push(CONSONANTS[c]);
-        prevChar = c;
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(SWARA, c)) {
         out.push(SWARA[c]);
-        prevChar = c;
         continue;
       }
 
       if (next && Object.prototype.hasOwnProperty.call(COMPOUND_VOWELS, c + next)) {
         stripTrailingA(out);
         out.push(COMPOUND_VOWELS[c + next]);
-        prevChar = next;
         i += 1;
         continue;
       }
@@ -243,48 +239,42 @@
       if (Object.prototype.hasOwnProperty.call(VOWEL_SIGNS, c)) {
         stripTrailingA(out);
         out.push(VOWEL_SIGNS[c]);
-        prevChar = c;
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(WYANJANA, c)) {
         stripTrailingA(out);
         out.push(WYANJANA[c]);
-        prevChar = c;
         continue;
       }
 
       if (c === PANGKON) {
         stripTrailingA(out);
-        prevChar = c;
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(PANYIGEG, c)) {
         out.push(PANYIGEG[c]);
-        prevChar = c;
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(DIGITS, c)) {
         out.push(DIGITS[c]);
-        prevChar = c;
         continue;
       }
 
       if (Object.prototype.hasOwnProperty.call(PUNCT, c)) {
+        if ((c === "\uA9CC" || c === "\uA9CD") && !hasPairedPiseleh) {
+          continue;
+        }
         const mapped = PUNCT[c];
         if (mapped) {
           out.push(mapped);
-        }
-        if (mapped || HA_ALLOPHONE_PREV.has(c)) {
-          prevChar = c;
         }
         continue;
       }
 
       out.push(c);
-      prevChar = c;
     }
 
     return out.join("").replace(/[ \t]{2,}/g, " ").trim();
@@ -382,6 +372,7 @@
     gtComparison: document.getElementById("gt-comparison"),
     gtScore: document.getElementById("gt-score"),
     gtText: document.getElementById("gt-text"),
+    gtLatin: document.getElementById("gt-latin"),
     gtSummary: document.getElementById("gt-summary"),
     codepointPanel: document.getElementById("codepoint-panel"),
     codepointCount: document.getElementById("codepoint-count"),
@@ -625,6 +616,7 @@
     if (inf.expectedGt) {
       dom.gtComparison.hidden = false;
       dom.gtText.textContent = inf.expectedGt;
+      dom.gtLatin.textContent = jawaToLatin(inf.expectedGt);
       dom.gtScore.textContent = "NormED " + inf.similarity.toFixed(4);
       if (inf.editDistance === 0) {
         dom.gtSummary.textContent = "Exact match against ground truth (0 character edits).";
@@ -634,6 +626,7 @@
       }
     } else {
       dom.gtComparison.hidden = true;
+      dom.gtLatin.textContent = "";
     }
 
     if (state.codepointsOpen && charCount > 0) {
